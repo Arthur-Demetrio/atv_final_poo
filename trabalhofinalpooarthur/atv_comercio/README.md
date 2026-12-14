@@ -17,7 +17,7 @@ Os dados ficam em `src/data/` (JSON) e as fotos dos produtos em `src/data/fotos/
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/models` | Entidades: `Usuario` (base) → `Cliente`, `Entregador`; `Categoria`, `Produto`, `Venda`, `VendaItem` |
+| `src/models` | Entidades: `Usuario` (base) → `Cliente`, `Entregador`; `Categoria`, `Produto`, `Venda`, `VendaItem`, `Avaliacao` |
 | `src/dao` | Persistência: `DAO` genérica e as filhas de cada entidade (Lista 12B) |
 | `src/service` | Regras de negócio de todos os casos de uso |
 | `src/templates` | Telas Streamlit por ator (visitante, admin, cliente, entregador, perfil) |
@@ -39,3 +39,4 @@ Os dados ficam em `src/data/` (JSON) e as fotos dos produtos em `src/data/fotos/
 | X. Minhas entregas | Entregador → Minhas entregas |
 | XI. Confirmar entrega | Entregador → Confirmar entrega (enviado → entregue) |
 | XII. Nova funcionalidade | **Avaliar entrega**: o cliente dá nota (1–5) e comentário a um pedido entregue; o entregador vê a avaliação e sua média, e o admin vê nas vendas e no cadastro de entregadores |
+| XIII. Avaliar produtos (5 estrelas) | Cliente → Listar produtos → **⭐ Avaliações**: quem já recebeu o produto (pedido entregue) dá de 1 a 5 estrelas e um comentário opcional (uma avaliação por cliente, que pode ser alterada). Cada produto mostra a média e o número de avaliações para os clientes e no cadastro de produtos do admin |

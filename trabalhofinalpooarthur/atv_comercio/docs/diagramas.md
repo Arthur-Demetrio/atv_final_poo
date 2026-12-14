@@ -29,11 +29,12 @@ flowchart LR
         UC17([Visualizar minhas entregas])
         UC18([Confirmar entrega])
         UC19([Avaliar entrega - nova funcionalidade])
+        UC20([Avaliar produto - 5 estrelas])
     end
 
     Visitante --- UC1 & UC2
     Admin --- UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10
-    Cliente --- UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC19
+    Cliente --- UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC19 & UC20
     Entregador --- UC10 & UC16 & UC17 & UC18
 ```
 
@@ -99,6 +100,15 @@ classDiagram
         -id_produto : int
     }
 
+    class Avaliacao {
+        -id : int
+        -nota : int
+        -comentario : str
+        -data : datetime
+        -id_produto : int
+        -id_cliente : int
+    }
+
     Usuario <|-- Cliente
     Usuario <|-- Entregador
     Categoria "1" <-- "*" Produto
@@ -106,6 +116,8 @@ classDiagram
     Entregador "0..1" <-- "*" Venda : entrega
     Venda "1" <-- "*" VendaItem
     Produto "1" <-- "*" VendaItem
+    Produto "1" <-- "*" Avaliacao
+    Cliente "1" <-- "*" Avaliacao
 ```
 
 Situações de um pedido (`Venda.situacao`): **Carrinho → Pedido realizado → Pedido enviado → Pedido entregue**.
@@ -136,6 +148,7 @@ classDiagram
     class ProdutoDAO { arquivo = "produtos.json" }
     class VendaDAO { arquivo = "vendas.json" }
     class VendaItemDAO { arquivo = "vendaitens.json" }
+    class AvaliacaoDAO { arquivo = "avaliacoes.json" }
 
     DAO <|-- ClienteDAO
     DAO <|-- EntregadorDAO
@@ -143,4 +156,5 @@ classDiagram
     DAO <|-- ProdutoDAO
     DAO <|-- VendaDAO
     DAO <|-- VendaItemDAO
+    DAO <|-- AvaliacaoDAO
 ```
