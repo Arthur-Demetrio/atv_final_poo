@@ -3,7 +3,8 @@ import pandas as pd
 import streamlit as st
 from service.service import Service
 from models.venda import Venda
-from templates.comum import mostrar_foto, mostrar_itens, nome_cliente, nome_entregador, estrelas
+from templates.comum import (mostrar_foto, mostrar_itens, nome_cliente, nome_entregador, estrelas,
+                             estrelas_produto)
 
 
 def tabela(dados):
@@ -135,6 +136,7 @@ class ManterProdutoUI:
                     st.write(f"**{p.get_id()} - {p.get_descricao()}**")
                     st.write(f"R$ {p.get_preco():.2f} · estoque: {p.get_estoque()} · "
                              f"categoria: {cat.get_descricao() if cat else '—'}")
+                    st.write(estrelas_produto(*Service.produto_media(p.get_id())))
                 st.divider()
         with inserir:
             if len(categorias) == 0:

@@ -39,3 +39,12 @@ def nome_entregador(id):
 
 def estrelas(nota):
     return "⭐" * nota if nota else "não avaliado"
+
+
+def estrelas_produto(media, qtd=None):
+    """Exibe a média em 5 estrelas, ex.: ★★★★☆ 4.3 (12 avaliações)."""
+    if not media: return "☆☆☆☆☆ sem avaliações"
+    cheias = int(media + 0.5)   # arredonda 4.5 para 5
+    texto = "★" * cheias + "☆" * (5 - cheias) + f" {media:.1f}"
+    if qtd is not None: texto += f" ({qtd} avaliação)" if qtd == 1 else f" ({qtd} avaliações)"
+    return texto

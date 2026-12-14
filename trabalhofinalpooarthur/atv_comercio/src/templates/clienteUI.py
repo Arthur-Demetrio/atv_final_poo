@@ -2,7 +2,8 @@
 import streamlit as st
 from service.service import Service
 from models.venda import Venda
-from templates.comum import mostrar_foto, mostrar_itens, nome_entregador, estrelas
+from templates.comum import (mostrar_foto, mostrar_itens, nome_cliente, nome_entregador, estrelas,
+                             estrelas_produto)
 from templates.adminUI import executar
 
 
@@ -23,6 +24,8 @@ class ListarProdutosUI:
                 with st.container(border=True):
                     mostrar_foto(p.get_foto(), 180)
                     st.write(f"**{p.get_descricao()}**")
+                    media, qtd_aval = Service.produto_media(p.get_id())
+                    st.write(estrelas_produto(media, qtd_aval))
                     st.write(f"R$ {p.get_preco():.2f} · estoque: {p.get_estoque()}")
                     if p.get_estoque() > 0:
                         qtd = st.number_input("Qtd", min_value=1, max_value=p.get_estoque(),
@@ -32,6 +35,42 @@ class ListarProdutosUI:
                                      f"{p.get_descricao()} inserido no carrinho")
                     else:
                         st.caption("Sem estoque")
+                    AvaliarProdutoUI.main(id_cliente, p)
+
+
+class AvaliarProdutoUI:
+    """Avaliações de um produto (5 estrelas): lista as avaliações e, se o cliente
+       já recebeu o produto, permite avaliar ou alterar a sua avaliação."""
+    @staticmethod
+    def main(id_cliente, p):
+        avaliacoes = Service.produto_avaliacoes(p.get_id())
+        with st.expander(f"⭐ Avaliações ({len(avaliacoes)})"):
+            if Service.produto_comprado(id_cliente, p.get_id()):
+                minha = Service.avaliacao_do_cliente(id_cliente, p.get_id())
+                chave = f"estrelas{p.get_id()}"
+                if chave not in st.session_state and minha is not None:
+                    st.session_state[chave] = minha.get_nota() - 1   # st.feedback usa índice 0 a 4
+                st.write("Alterar sua avaliação:" if minha else "Avalie este produto:")
+                indice = st.feedback("stars", key=chave)
+                comentario = st.text_input("Comentário (opcional)",
+                                           minha.get_comentario() if minha else "",
+                                           key=f"coment{p.get_id()}")
+                if st.button("Enviar avaliação", key=f"avaliar{p.get_id()}"):
+                    if indice is None:
+                        st.error("Escolha de 1 a 5 estrelas")
+                    else:
+                        executar(lambda: Service.produto_avaliar(id_cliente, p.get_id(),
+                                                                 indice + 1, comentario),
+                                 "Obrigado pela avaliação!")
+                st.divider()
+            else:
+                st.caption("Você poderá avaliar este produto depois de recebê-lo.")
+            if len(avaliacoes) == 0: st.caption("Nenhuma avaliação ainda")
+            for a in avaliacoes:
+                st.write(f"{'★' * a.get_nota()}{'☆' * (5 - a.get_nota())} · "
+                         f"**{nome_cliente(a.get_id_cliente())}** · "
+                         f"{a.get_data().strftime('%d/%m/%Y')}")
+                if a.get_comentario(): st.caption(a.get_comentario())
 
 
 class CarrinhoUI:

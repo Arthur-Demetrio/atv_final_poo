@@ -9,6 +9,7 @@ from models.categoria import Categoria
 from models.produto import Produto
 from models.venda import Venda
 from models.vendaitem import VendaItem
+from models.avaliacao import Avaliacao
 from dao.dao import PASTA_DADOS
 from dao.clientedao import ClienteDAO
 from dao.entregadordao import EntregadorDAO
@@ -16,6 +17,7 @@ from dao.categoriadao import CategoriaDAO
 from dao.produtodao import ProdutoDAO
 from dao.vendadao import VendaDAO
 from dao.vendaitemdao import VendaItemDAO
+from dao.avaliacaodao import AvaliacaoDAO
 
 PASTA_FOTOS = os.path.join(PASTA_DADOS, "fotos")
 
@@ -175,6 +177,10 @@ class Service:
     @staticmethod
     def produto_excluir(id):
         ProdutoDAO.Excluir(id)
+        # as avaliações do produto excluído também são removidas
+        for a in list(AvaliacaoDAO.Listar()):
+            if a.get_id_produto() == id:
+                AvaliacaoDAO.Excluir(a.get_id())
 
     @staticmethod
     def produto_reajustar(percentual):
@@ -325,3 +331,55 @@ class Service:
         """Média das notas recebidas pelo entregador (0 se não houver)."""
         notas = [v.get_nota() for v in Service.minhas_entregas(id_entregador) if v.get_nota() > 0]
         return round(sum(notas) / len(notas), 1) if notas else 0
+
+    # ================= Avaliação de produtos (5 estrelas) =================
+    @staticmethod
+    def produto_comprado(id_cliente, id_produto):
+        """True se o cliente já recebeu (pedido entregue) o produto."""
+        for v in Service.minhas_compras(id_cliente):
+            if v.get_situacao() == Venda.ENTREGUE:
+                for item in Service.venda_itens(v.get_id()):
+                    if item.get_id_produto() == id_produto:
+                        return True
+        return False
+
+    @staticmethod
+    def avaliacao_do_cliente(id_cliente, id_produto):
+        """Avaliação que o cliente já deu ao produto, ou None."""
+        for a in AvaliacaoDAO.Listar():
+            if a.get_id_cliente() == id_cliente and a.get_id_produto() == id_produto:
+                return a
+        return None
+
+    @staticmethod
+    def produto_avaliar(id_cliente, id_produto, nota, comentario=""):
+        """Cria a avaliação do cliente para o produto ou atualiza a que já existe
+           (cada cliente tem no máximo uma avaliação por produto)."""
+        if ProdutoDAO.Listar_Id(id_produto) is None:
+            raise ValueError("Produto não encontrado")
+        if not Service.produto_comprado(id_cliente, id_produto):
+            raise ValueError("Só é possível avaliar produtos de pedidos entregues")
+        atual = Service.avaliacao_do_cliente(id_cliente, id_produto)
+        if atual is None:
+            a = Avaliacao(0, nota, comentario)   # id gerado no DAO
+            a.set_id_produto(id_produto)
+            a.set_id_cliente(id_cliente)
+            AvaliacaoDAO.Inserir(a)
+        else:
+            atual.set_nota(nota)
+            atual.set_comentario(comentario)
+            atual.set_data(datetime.now())
+            AvaliacaoDAO.Atualizar(atual)
+
+    @staticmethod
+    def produto_avaliacoes(id_produto):
+        """Avaliações do produto, da mais recente para a mais antiga."""
+        lista = [a for a in AvaliacaoDAO.Listar() if a.get_id_produto() == id_produto]
+        return sorted(lista, key=lambda a: a.get_data(), reverse=True)
+
+    @staticmethod
+    def produto_media(id_produto):
+        """Retorna (média das notas, quantidade de avaliações). Média 0 se não houver."""
+        notas = [a.get_nota() for a in Service.produto_avaliacoes(id_produto)]
+        media = round(sum(notas) / len(notas), 1) if notas else 0
+        return media, len(notas)
