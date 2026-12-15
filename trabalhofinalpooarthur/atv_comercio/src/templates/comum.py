@@ -41,10 +41,17 @@ def estrelas(nota):
     return "⭐" * nota if nota else "não avaliado"
 
 
+def desenhar_estrelas(cheias):
+    """Desenha 5 estrelas: as cheias em laranja e as vazias em cinza (markdown do Streamlit)."""
+    texto = ""
+    if cheias > 0: texto += ":orange[" + "★" * cheias + "]"
+    if cheias < 5: texto += ":gray[" + "☆" * (5 - cheias) + "]"
+    return texto
+
+
 def estrelas_produto(media, qtd=None):
     """Exibe a média em 5 estrelas, ex.: ★★★★☆ 4.3 (12 avaliações)."""
-    if not media: return "☆☆☆☆☆ sem avaliações"
-    cheias = int(media + 0.5)   # arredonda 4.5 para 5
-    texto = "★" * cheias + "☆" * (5 - cheias) + f" {media:.1f}"
+    if not media: return desenhar_estrelas(0) + " sem avaliações"
+    texto = desenhar_estrelas(int(media + 0.5)) + f" **{media:.1f}**"   # arredonda 4.5 para 5
     if qtd is not None: texto += f" ({qtd} avaliação)" if qtd == 1 else f" ({qtd} avaliações)"
     return texto
